@@ -1,0 +1,27 @@
+amount;urgent;risk;personal;expected
+10000;true;LOW;true;SECURITY_REVIEW
+10000;true;HIGH;false;DIRECTOR_REVIEW
+10000;false;HIGH;true;SECURITY_REVIEW
+600000;true;LOW;false;FINANCE_REVIEW
+10000;true;LOW;false;FAST_TRACK
+500000;false;LOW;false;FINANCE_REVIEW
+10000;false;LOW;false;STANDARD
+10000;false;MEDIUM;false;STANDARD
+10000;false;LOW;true;SECURITY_REVIEW
+499999;true;LOW;false;FAST_TRACK
+500001;false;LOW;false;FINANCE_REVIEW
+-1;true;LOW;false;ERROR
+10000;true;null;false;ERROR
+# Дополнительные проверки варианта 10, часть А
+10000;false;CRITICAL;false;SECURITY_REVIEW
+10000;true;CRITICAL;false;SECURITY_REVIEW
+600000;false;CRITICAL;false;SECURITY_REVIEW
+600000;true;CRITICAL;false;SECURITY_REVIEW
+# Проверки некорректного формата входных данных
+abc;true;LOW;false;ERROR
+10000; true;LOW;false;ERROR
+10000;true;low;false;ERROR
+10000;true;LOW;false;ERROR;
+# Проверка из задания 6
+-1;true;LOW;false;ERROR
+10000;true;null;false;ERROR
