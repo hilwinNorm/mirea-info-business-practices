@@ -1,20 +1,22 @@
 package ru.edu.pr04;
-public class OrderService { 
-	public Order createOrder(Employee e) {
-		return new Order(e);
-	} 
-	public static boolean addDuplicateCheck(Order order, String productid) {
-		for (OrderItem item : order.getItems()) {
-			if (item.getProduct().getId().equals(productid)) {
-				return true;
-			}
-		}
-		return false;
-	}
-	public static boolean checkConfirmStatus(Order order) {
-		if (order.getStatus() == OrderStatus.CONFIRMED) {
-			return true;
-		}
-		return false;
-	}
+
+import java.util.Objects;
+
+public class OrderService {
+    public Order createOrder(Employee employee) {
+        return new Order(employee);
+    }
+
+    // Variant 10, part B: check whether an order already contains this product ID.
+    public boolean addDuplicateCheck(Order order, String productId) {
+        Objects.requireNonNull(order, "order is null");
+
+        for (OrderItem item : order.getItems()) {
+            if (item.getProduct().getId().equals(productId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

@@ -1,18 +1,45 @@
 package ru.edu.pr04;
+
 public class Product {
-    private final String id; private final String name; private final double price;
+    private final String id;
+    private final String name;
+    private final double price;
+
     public Product(String id, String name, double price) {
-        // TODO 1  Проверить параметры
-		if (id == null || id.isBlank()) {
-			throw new IllegalArgumentException("id can't be null");
-		}
-		if (name == null || name.trim().isEmpty()) {
-			throw new IllegalArgumentException("name can't be null");
-		}
-		if (!(price > 0)) {
-			throw new IllegalArgumentException("price must be bigger than 0");
-		}
-        this.id=id; this.name=name; this.price=price;
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("id is null or blank");
+        }
+
+        if (!id.equals(id.strip())) {
+            throw new IllegalArgumentException("id must not contain surrounding spaces");
+        }
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name is null or blank");
+        }
+
+        if (!name.equals(name.strip())) {
+            throw new IllegalArgumentException("name must not contain surrounding spaces");
+        }
+
+        if (!(price > 0)) {
+            throw new IllegalArgumentException("price must be > 0, got " + price);
+        }
+
+        this.id = id;
+        this.name = name;
+        this.price = price;
     }
-    public String getId() { return id; } public String getName() { return name; } public double getPrice() { return price; }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public double getPrice() {
+        return price;
+    }
 }

@@ -1,54 +1,90 @@
 package ru.edu.pr04;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
+
 public class Order {
-    private final Employee employee; private final List<OrderItem> items=new ArrayList<>(); private OrderStatus status=OrderStatus.DRAFT;
-    public Order(Employee employee) { this.employee=Objects.requireNonNull(employee); }
-    public void addProduct(Product product,int quantity) {
-		/* TODO 5  объединить повтор */ 
-		if (this.status == OrderStatus.CONFIRMED) {
-			throw new IllegalStateException("order is confirmed");
-		}
-		if (product == null) {
-			throw new IllegalStateException("product can't be null");
-		}
-		/*
-		if (OrderService.addDuplicateCheck(this, product.getId())) {
-			throw new IllegalStateException("product "+ product.getName() +" already exist in order");
-		}
-		*/
-		if (OrderService.checkConfirmStatus(this)) {
-			throw new IllegalStateException("can't add product to confirmed order");
-		}
-		
-		this.items.add(new OrderItem(product, quantity));
-	}
-    public void removeProduct(String productId) { 
-		/* TODO 6 */ 
-		this.items.removeIf(item -> item.getProduct().getId().equals(productId));
-	}
+    private final Employee employee;
+    private final List<OrderItem> items = new ArrayList<>();
+    private OrderStatus status = OrderStatus.DRAFT;
+
+    public Order(Employee employee) {
+        this.employee = Objects.requireNonNull(employee, "employee is null");
+    }
+
+    public void addProduct(Product product, int quantity) {
+        if (status == OrderStatus.CONFIRMED) {
+            throw new IllegalStateException("order is confirmed");
+        }
+
+        // Validate the product and quantity before checking for a duplicate ID.
+        OrderItem newItem = new OrderItem(product, quantity);
+        String productId = product.getId();
+
+        // Variant 10, part A: duplicate product IDs are rejected.
+        for (OrderItem item : items) {
+            if (item.getProduct().getId().equals(productId)) {
+                throw new IllegalStateException(
+                    "product with id " + productId + " already exists in order"
+                );
+            }
+        }
+
+        items.add(newItem);
+    }
+
+    public void removeProduct(String productId) {
+        if (status == OrderStatus.CONFIRMED) {
+            throw new IllegalStateException("order is confirmed");
+        }
+
+        if (productId == null || productId.isBlank()) {
+            throw new IllegalArgumentException("productId is null or blank");
+        }
+
+        Iterator<OrderItem> iterator = items.iterator();
+        while (iterator.hasNext()) {
+            OrderItem item = iterator.next();
+            if (item.getProduct().getId().equals(productId)) {
+                iterator.remove();
+                return;
+            }
+        }
+    }
+
     public double total() {
-		/* TODO 7 */ 
-		double sum = 0;
-		for (OrderItem  item : this.getItems()) {
-			sum+=item.getLineTotal();
-		}
-		return sum;
-		//return 0.0; 
-	}
+        double sum = 0.0;
+
+        for (OrderItem item : items) {
+            sum += item.getLineTotal();
+        }
+
+        return sum;
+    }
+
     public void confirm() {
-		/* TODO 8 */ 
-		this.status = OrderStatus.CONFIRMED;
-	}
-    public List<OrderItem> getItems() { return List.copyOf(items); }
-    public OrderStatus getStatus() { return status; }
-	
-	public String addConfrimStatus(Order order) {
-		if (this.getStatus() == OrderStatus.DRAFT) {
-			return "черновик";
-		}
-		else if (this.getStatus() == OrderStatus.DRAFT) {
-			return "подтверждён";
-		}
-		return null;
-	}
+        if (status == OrderStatus.CONFIRMED) {
+            throw new IllegalStateException("order is confirmed");
+        }
+
+        if (items.isEmpty()) {
+            throw new IllegalStateException("order is empty");
+        }
+
+        status = OrderStatus.CONFIRMED;
+    }
+
+    public List<OrderItem> getItems() {
+        return List.copyOf(items);
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public Employee getEmployee() {
+        return employee;
+    }
 }

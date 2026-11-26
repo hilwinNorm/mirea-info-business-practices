@@ -1,0 +1,68 @@
+digraph Activity {
+    graph [
+        charset="UTF-8",
+        label="Activity-диаграмма формирования заказа (вариант 10)",
+        labelloc="t",
+        fontname="DejaVu Sans",
+        fontsize=18,
+        rankdir=TB,
+        bgcolor="white",
+        pad=0.35,
+        nodesep=0.35,
+        ranksep=0.48,
+        splines=ortho,
+        size="12,8!"
+    ];
+
+    node [
+        fontname="DejaVu Sans",
+        fontsize=11,
+        color="#355C7D",
+        fontcolor="#1F2937",
+        style="filled",
+        fillcolor="#EAF2F8",
+        penwidth=1.3,
+        margin="0.18,0.12"
+    ];
+
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=10,
+        color="#52616B",
+        fontcolor="#374151",
+        penwidth=1.1,
+        arrowsize=0.8
+    ];
+
+    start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+    create [label="Создать заказ сотрудника\nOrder(employee)", shape=box, style="rounded,filled"];
+    input [label="Получить товар и количество\nproductId, name, price, quantity", shape=parallelogram, fillcolor="#E4DFEC", color="#7030A0"];
+    validate [label="Создать Product и OrderItem;\nпроверить id, name, price > 0\nи quantity в диапазоне [1, 100]", shape=box, style="rounded,filled"];
+    valid [label="Данные корректны?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    invalid [label="Сообщить об ошибке\nи пропустить запись", shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C65911"];
+    duplicate [label="Product ID уже есть\nв заказе?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    reject [label="Отклонить дубликат:\nIllegalStateException", shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C65911"];
+    add [label="Добавить новую OrderItem\n(дубликаты не объединяются)", shape=box, style="rounded,filled", fillcolor="#E2F0D9", color="#548235"];
+    more [label="Есть ещё товары?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    total [label="Рассчитать total():\nсумма getLineTotal() всех позиций", shape=box, style="rounded,filled"];
+    confirm [label="Заказ не пуст и ещё DRAFT?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    confirmed [label="Подтвердить заказ:\nstatus = CONFIRMED", shape=box, style="rounded,filled", fillcolor="#E2F0D9", color="#548235"];
+    confirmError [label="Отказать в подтверждении:\nIllegalStateException", shape=box, style="rounded,filled", fillcolor="#FCE4D6", color="#C65911"];
+    end [label="Завершение", shape=oval, fillcolor="#DDEBF7", color="#2F5597"];
+
+    start -> create -> input -> validate -> valid;
+    valid -> invalid [label="нет"];
+    valid -> duplicate [label="да"];
+    invalid -> more;
+    duplicate -> reject [label="да"];
+    duplicate -> add [label="нет"];
+    reject -> more;
+    add -> more;
+    more -> input [label="да", constraint=false, minlen=2];
+    more -> total [label="нет"];
+    total -> confirm;
+    confirm -> confirmed [label="да"];
+    confirm -> confirmError [label="нет"];
+    confirmed -> end;
+    confirmError -> end;
+}

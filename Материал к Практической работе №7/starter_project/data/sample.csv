@@ -1,5 +1,15 @@
-productId;name;price;quantity
-M01;Monitor 27;32990;2
-K01;Keyboard;4490;3
-M01;Monitor 27;32990;1
-X01;Broken;-100;1
+productId;name;price;quantity;expected
+# === Correct products ===
+M01;Monitor 27;32990;2;OK:qty=2
+K01;Keyboard;4490;3;OK:qty=3
+# === Variant 10: duplicate IDs must be rejected ===
+M01;Monitor 27;32990;1;ERROR:IllegalStateException
+M01;Monitor alternative;35000;1;ERROR:IllegalStateException
+K01;Keyboard Pro;6000;1;ERROR:IllegalStateException
+# === Invalid input and quantity boundaries ===
+X01;Broken;-100;1;SKIP:price must be > 0, got -100.0
+Q00;Zero quantity;1000;0;SKIP:quantity must be in [1, 100]
+L01;Lamp;1000;1;OK:qty=1
+L02;Lamp Pro;2000;100;OK:qty=100
+L03;Lamp Max;3000;101;SKIP:quantity must be in [1, 100]
+S01;Spaced name ;500;1;SKIP:surrounding spaces are not allowed

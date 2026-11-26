@@ -1,0 +1,96 @@
+digraph ClassDiagram {
+    graph [
+        charset="UTF-8",
+        label="Диаграмма классов (вариант 10)",
+        labelloc="t",
+        fontname="DejaVu Sans",
+        fontsize=18,
+        rankdir=TB,
+        bgcolor="white",
+        pad=0.35,
+        nodesep=0.45,
+        ranksep=0.72,
+        splines=polyline,
+        size="15,10!"
+    ];
+
+    node [shape=plain, fontname="DejaVu Sans", fontsize=10];
+    edge [fontname="DejaVu Sans", fontsize=9, color="#52616B", fontcolor="#374151", penwidth=1.1, arrowsize=0.8];
+
+    Product [label=<
+        <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#2F5597">
+            <TR><TD BGCOLOR="#D9EAF7"><B>Product</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- id: String<BR ALIGN="LEFT"/>- name: String<BR ALIGN="LEFT"/>- price: double</TD></TR>
+            <HR/>
+            <TR><TD ALIGN="LEFT">+ Product(id, name, price)<BR ALIGN="LEFT"/>+ getId(): String<BR ALIGN="LEFT"/>+ getName(): String<BR ALIGN="LEFT"/>+ getPrice(): double</TD></TR>
+        </TABLE>
+    >];
+
+    Employee [label=<
+        <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#548235">
+            <TR><TD BGCOLOR="#E2F0D9"><B>Employee «record»</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- id: String<BR ALIGN="LEFT"/>- fullName: String</TD></TR>
+            <HR/>
+            <TR><TD ALIGN="LEFT">+ Employee(id, fullName)<BR ALIGN="LEFT"/>+ id(): String<BR ALIGN="LEFT"/>+ fullName(): String</TD></TR>
+        </TABLE>
+    >];
+
+    OrderItem [label=<
+        <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#2F5597">
+            <TR><TD BGCOLOR="#D9EAF7"><B>OrderItem</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- product: Product<BR ALIGN="LEFT"/>- quantity: int</TD></TR>
+            <HR/>
+            <TR><TD ALIGN="LEFT">+ OrderItem(product, quantity)<BR ALIGN="LEFT"/>- setQuantity(quantity): void<BR ALIGN="LEFT"/>+ increase(delta): void<BR ALIGN="LEFT"/>+ getLineTotal(): double<BR ALIGN="LEFT"/>+ getProduct(): Product<BR ALIGN="LEFT"/>+ getQuantity(): int</TD></TR>
+        </TABLE>
+    >];
+
+    Order [label=<
+        <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#2F5597">
+            <TR><TD BGCOLOR="#D9EAF7"><B>Order</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- employee: Employee<BR ALIGN="LEFT"/>- items: List&lt;OrderItem&gt;<BR ALIGN="LEFT"/>- status: OrderStatus</TD></TR>
+            <HR/>
+            <TR><TD ALIGN="LEFT">+ Order(employee)<BR ALIGN="LEFT"/>+ addProduct(product, quantity): void<BR ALIGN="LEFT"/>+ removeProduct(productId): void<BR ALIGN="LEFT"/>+ total(): double<BR ALIGN="LEFT"/>+ confirm(): void<BR ALIGN="LEFT"/>+ getItems(): List&lt;OrderItem&gt;<BR ALIGN="LEFT"/>+ getStatus(): OrderStatus<BR ALIGN="LEFT"/>+ getEmployee(): Employee</TD></TR>
+        </TABLE>
+    >];
+
+    OrderStatus [label=<
+        <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#BF9000">
+            <TR><TD BGCOLOR="#FFF2CC"><B>OrderStatus «enum»</B></TD></TR>
+            <TR><TD ALIGN="LEFT">DRAFT<BR ALIGN="LEFT"/>CONFIRMED</TD></TR>
+        </TABLE>
+    >];
+
+    OrderService [label=<
+        <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#7030A0">
+            <TR><TD BGCOLOR="#E4DFEC"><B>OrderService</B></TD></TR>
+            <TR><TD ALIGN="LEFT">(no fields)</TD></TR>
+            <HR/>
+            <TR><TD ALIGN="LEFT">+ createOrder(employee): Order<BR ALIGN="LEFT"/>+ addDuplicateCheck(order, productId): boolean</TD></TR>
+        </TABLE>
+    >];
+
+    SelfCheck [label=<
+        <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#7F7F7F">
+            <TR><TD BGCOLOR="#E7E6E6"><B>SelfCheck</B></TD></TR>
+            <TR><TD ALIGN="LEFT">- unitPassed: int<BR ALIGN="LEFT"/>- unitFailed: int<BR ALIGN="LEFT"/>- dataPassed: int<BR ALIGN="LEFT"/>- dataFailed: int</TD></TR>
+            <HR/>
+            <TR><TD ALIGN="LEFT">+ main(args): void<BR ALIGN="LEFT"/>- runUnitChecks(): void<BR ALIGN="LEFT"/>- runVariantChecks(): void<BR ALIGN="LEFT"/>- runDataDrivenChecks(): void<BR ALIGN="LEFT"/>- runInteractiveMode(): void</TD></TR>
+        </TABLE>
+    >];
+
+    // Order contains OrderItems (composition); Employee and Product are references.
+    Order -> OrderItem [dir=both, arrowtail=diamond, arrowhead=none, label="1        0..*", color="#2F5597", penwidth=1.5];
+    Order -> Employee [dir=none, label="employee  1", color="#548235"];
+    OrderItem -> Product [dir=none, label="product  1", color="#2F5597"];
+    Order -> OrderStatus [style=dashed, arrowhead=vee, label="status", color="#BF9000"];
+
+    OrderService -> Order [style=dashed, arrowhead=open, label="creates / checks", color="#7030A0"];
+    SelfCheck -> Product [style=dotted, arrowhead=vee, color="#7F7F7F", constraint=false];
+    SelfCheck -> OrderItem [style=dotted, arrowhead=vee, color="#7F7F7F", constraint=false];
+    SelfCheck -> Order [style=dotted, arrowhead=vee, color="#7F7F7F", constraint=false];
+    SelfCheck -> OrderService [style=dotted, arrowhead=vee, color="#7F7F7F", constraint=false];
+
+    { rank=same; Employee; Order; OrderStatus; }
+    { rank=same; Product; OrderItem; }
+    { rank=same; OrderService; SelfCheck; }
+}
