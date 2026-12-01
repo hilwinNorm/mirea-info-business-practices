@@ -1,0 +1,14 @@
+digraph Classes {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.36, ranksep=0.42, fontname="Arial"];
+  node [shape=record, style="filled", fontname="Arial", fontsize=9, color="#2F5597", fillcolor="#F7FBFF", margin="0.10,0.08"];
+  edge [fontname="Arial", fontsize=9, color="#555555"];
+  warehouse [label="{Warehouse|- items: Map (code → StockItem)\l- movements: List (StockMovement)\l- totals: Map (Category → Integer)\l|+ addItem(StockItem)\l+ receive(code, quantity)\l+ issue(code, quantity)\l+ findByCode(code): Optional\l+ findByCategory(category): List\l+ totalsByCategory(): Map\l+ categories(): Set\l+ itemCodes(): Set\l+ movements(): List\l}", fillcolor="#EAF2F8"];
+  item [label="{StockItem|- code: String\l- name: String\l- category: Category\l- quantity: int\l|+ increase(int)\l+ decrease(int)\l+ copy(): StockItem\l+ equals(Object): boolean\l+ hashCode(): int\l}", fillcolor="#E2F0D9", color="#548235"];
+  movement [label="{StockMovement (record)|- itemCode: String\l- type: MovementType\l- quantity: int\l|+ StockMovement(itemCode, type, quantity)\l}", fillcolor="#FCE4D6", color="#C65911"];
+  category [label="{Category (enum)|COMPUTER\lDISPLAY\lPERIPHERAL\lNETWORK\l}", fillcolor="#FFF2CC", color="#BF9000"];
+  movementType [label="{MovementType (enum)|RECEIVE\lISSUE\l}", fillcolor="#FFF2CC", color="#BF9000"];
+  warehouse -> item [dir=both, arrowtail=diamond, arrowhead=none, label="0..*"];
+  warehouse -> movement [dir=both, arrowtail=diamond, arrowhead=none, label="0..*"];
+  item -> category [arrowhead=vee, label="1"];
+  movement -> movementType [arrowhead=vee, label="1"];
+}

@@ -1,0 +1,24 @@
+digraph Activity {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.28, ranksep=0.38, fontname="Arial"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=10, color="#2F5597", fillcolor="#EAF2F8", margin="0.14,0.09"];
+  edge [fontname="Arial", fontsize=9, color="#555555"];
+  start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+  end [label="Завершение", shape=oval, fillcolor="#FCE4D6", color="#C65911"];
+  request [label="Получить код, тип и количество операции", shape=parallelogram, fillcolor="#E4DFEC", color="#7030A0"];
+  lookup [label="Найти позицию через items.get(code)"];
+  exists [label="Позиция найдена?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+  validate [label="Проверить количество > 0 и допустимость изменения остатка", fillcolor="#D9EAD3", color="#38761D"];
+  allowed [label="Операция допустима?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+  update [label="Обновить остаток StockItem"];
+  summary [label="Обновить totals по категории"];
+  log [label="Добавить StockMovement в журнал"];
+  error [label="Вернуть контролируемую ошибку", fillcolor="#F4CCCC", color="#C00000"];
+  start -> request -> lookup -> exists;
+  exists -> validate [label="да"];
+  exists -> error [label="нет"];
+  validate -> allowed;
+  allowed -> update [label="да"];
+  allowed -> error [label="нет"];
+  update -> summary -> log -> end;
+  error -> end;
+}
