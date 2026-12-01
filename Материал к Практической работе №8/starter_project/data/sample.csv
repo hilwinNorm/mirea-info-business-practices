@@ -1,0 +1,17 @@
+id;start;end;action;expected
+# Base: valid submit and valid cancel
+T-01;2099-10-10;2099-10-12;SUBMIT;OK:status=SUBMITTED
+T-02;2099-10-15;2099-10-20;CANCEL;OK:status=CANCELLED
+# Constructor validation
+T-03;2099-10-12;2099-10-10;SUBMIT;SKIP:start must be <= end
+;2099-10-10;2099-10-12;SUBMIT;SKIP:id is null or blank
+# Unsupported actions from DRAFT
+T-04;2099-10-10;2099-10-12;APPROVE;ERROR:IllegalStateException
+T-05;2099-10-10;2099-10-12;REJECT;ERROR:IllegalStateException
+T-06;2099-10-10;2099-10-12;COMPLETE;ERROR:IllegalStateException
+# Variant 10A: submit is blocked when start is in the past; today/future remain allowed
+V10-A1;2000-01-01;2000-01-02;SUBMIT;ERROR:IllegalStateException
+V10-A2;2099-11-27;2099-11-28;SUBMIT;OK:status=SUBMITTED
+# Variant 10B: future-trip predicate
+V10-B1;2099-12-01;2099-12-03;IS_FUTURE;OK:true
+V10-B2;2000-01-01;2000-01-03;IS_FUTURE;OK:false

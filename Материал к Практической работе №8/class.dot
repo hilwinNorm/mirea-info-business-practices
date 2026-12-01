@@ -1,0 +1,15 @@
+digraph Classes {
+    graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.45, ranksep=0.55];
+    node [shape=record, style="filled", fontname="Times New Roman", fontsize=10, color="#2F5597", fillcolor="#F7FBFF", margin="0.10,0.08"];
+    edge [fontname="Times New Roman", fontsize=9, color="#555555"];
+
+    trip [label="{BusinessTrip|- id: String\l- start: LocalDate\l- end: LocalDate\l- status: TripStatus = DRAFT\l- rejectionReason: String\l|+ BusinessTrip(id, start, end)\l+ submit(): void\l+ approve(): void\l+ reject(reason): void\l+ cancel(): void\l+ complete(): void\l+ complete(today): void\l+ getId(): String\l+ getStart(): LocalDate\l+ getEnd(): LocalDate\l+ getStatus(): TripStatus\l+ getRejectionReason(): String\l}"];
+    status [label="{enum TripStatus||DRAFT\lSUBMITTED\lAPPROVED\lREJECTED\lCANCELLED\lCOMPLETED\l}"];
+    service [label="{BusinessTripService|- trips: List\l|+ create(id, start, end): BusinessTrip\l+ findByStatus(status): List\l+ addIsFutureTrip(trip): boolean\l}", fillcolor="#E2F0D9", color="#548235"];
+    check [label="{SelfCheck||+ main(args): void\l- runUnitChecks(): void\l- runDataDriven(path): void\l- runInteractive(): void\l}", fillcolor="#FFF2CC", color="#BF9000"];
+
+    trip -> status [label="uses", style=dashed, arrowhead=open];
+    service -> trip [label="creates / manages", arrowhead=open];
+    check -> trip [label="tests", style=dashed, arrowhead=open];
+    check -> service [label="tests", style=dashed, arrowhead=open];
+}

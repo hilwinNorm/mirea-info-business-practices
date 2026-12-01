@@ -1,0 +1,33 @@
+digraph Activity {
+    graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.45, fontname="Times New Roman"];
+    node [fontname="Times New Roman", fontsize=11, style="rounded,filled", color="#2F5597", fillcolor="#EAF2F8", margin="0.14,0.09"];
+    edge [fontname="Times New Roman", fontsize=9, color="#555555"];
+
+    start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+    input [label="Получить параметры заявки и команду", shape=parallelogram, fillcolor="#E4DFEC", color="#7030A0"];
+    create [label="Создать BusinessTrip\nПроверить id и диапазон дат"];
+    valid [label="Данные конструктора корректны?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    action [label="Выполнить доменный метод\nsubmit / approve / reject / cancel / complete"];
+    draft [label="Текущий статус допускает переход?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    submit [label="Для submit: start не раньше сегодня?\n(вариант 10А)", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    payload [label="Данные операции корректны?\nreject: причина ≥ 10 символов\ncomplete: today ≥ end", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    update [label="Изменить status\n(при reject сохранить rejectionReason)", fillcolor="#E2F0D9", color="#548235"];
+    error [label="Выбросить IAE / ISE\nОбъект не изменяется", fillcolor="#FCE4D6", color="#C65911"];
+    done [label="Вывести текущий статус", shape=parallelogram, fillcolor="#E4DFEC", color="#7030A0"];
+    finish [label="Завершение", shape=oval, fillcolor="#FCE4D6", color="#C65911"];
+
+    start -> input -> create -> valid;
+    valid -> action [label="да"];
+    valid -> error [label="нет"];
+    action -> draft;
+    draft -> submit [label="да: submit"];
+    draft -> payload [label="да: другая операция"];
+    draft -> error [label="нет"];
+    submit -> payload [label="да"];
+    submit -> error [label="нет: start в прошлом"];
+    payload -> update [label="да"];
+    payload -> error [label="нет"];
+    update -> done;
+    error -> done;
+    done -> finish;
+}
