@@ -1,4 +1,4 @@
-package ru.edu.pr09;
+package ru.edu.pr06;
 
 public enum MovementType {
     RECEIVE,

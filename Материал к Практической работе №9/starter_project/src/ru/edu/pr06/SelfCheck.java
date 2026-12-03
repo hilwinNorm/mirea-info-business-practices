@@ -1,4 +1,4 @@
-package ru.edu.pr09;
+package ru.edu.pr06;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -34,8 +34,8 @@ public class SelfCheck {
 
     private static void checksSampleCsv() {
         Warehouse warehouse = loadSampleCsv(Path.of("data", "sample.csv"));
-        check(warehouse.size() == 3, "Должно быть загружено 3 позиции");
-        Map<Category, Integer> totals = warehouse.totalsByCategory();
+        check(warehouse.size() == 4, "Должно быть загружено 4 позиции");
+        Map<Category, Double> totals = warehouse.totalsByCategory();
         check(totals.get(Category.COMPUTER) == 12, "Ожидается 12 единиц COMPUTER");
         check(totals.get(Category.DISPLAY) == 7, "Ожидается 7 единиц DISPLAY");
         check(totals.get(Category.PERIPHERAL) == 20, "Ожидается 20 единиц PERIPHERAL");
@@ -44,7 +44,7 @@ public class SelfCheck {
 
     private static void checksReceive() {
         Warehouse warehouse = new Warehouse();
-        warehouse.addItem(new StockItem("PC-01", "Компьютер", Category.COMPUTER, 2));
+        warehouse.addItem(new StockItem("PC-01", "Компьютер", Category.COMPUTER, 2, 1000.0));
         warehouse.receive("PC-01", 3);
         check(warehouse.findByCode("PC-01").orElseThrow().getQuantity() == 5, "Остаток должен стать 5");
         check(warehouse.totalsByCategory().get(Category.COMPUTER) == 5, "Сводка должна стать 5");
@@ -54,7 +54,7 @@ public class SelfCheck {
 
     private static void checksIssueExactBalance() {
         Warehouse warehouse = new Warehouse();
-        warehouse.addItem(new StockItem("KB-01", "Клавиатура", Category.PERIPHERAL, 4));
+        warehouse.addItem(new StockItem("KB-01", "Клавиатура", Category.PERIPHERAL, 4, 500.0));
         warehouse.issue("KB-01", 4);
         check(warehouse.findByCode("KB-01").orElseThrow().getQuantity() == 0,
                 "Выдача всего остатка должна оставить 0");
@@ -64,7 +64,7 @@ public class SelfCheck {
 
     private static void checksIssueAboveBalance() {
         Warehouse warehouse = new Warehouse();
-        warehouse.addItem(new StockItem("MN-01", "Монитор", Category.DISPLAY, 2));
+        warehouse.addItem(new StockItem("MN-01", "Монитор", Category.DISPLAY, 2, 15000.0));
         expectThrows(IllegalStateException.class, () -> warehouse.issue("MN-01", 3));
         check(warehouse.findByCode("MN-01").orElseThrow().getQuantity() == 2,
                 "После неудачной выдачи остаток должен сохраниться");
@@ -74,7 +74,7 @@ public class SelfCheck {
 
     private static void checksNonPositiveQuantity() {
         Warehouse warehouse = new Warehouse();
-        warehouse.addItem(new StockItem("NW-01", "Маршрутизатор", Category.NETWORK, 1));
+        warehouse.addItem(new StockItem("NW-01", "Маршрутизатор", Category.NETWORK, 1, 3000.0));
         expectThrows(IllegalArgumentException.class, () -> warehouse.receive("NW-01", 0));
         expectThrows(IllegalArgumentException.class, () -> warehouse.issue("NW-01", -1));
         check(warehouse.findByCode("NW-01").orElseThrow().getQuantity() == 1,
@@ -84,9 +84,9 @@ public class SelfCheck {
 
     private static void checksDuplicateCode() {
         Warehouse warehouse = new Warehouse();
-        warehouse.addItem(new StockItem("PC-01", "Компьютер A", Category.COMPUTER, 1));
+        warehouse.addItem(new StockItem("PC-01", "Компьютер A", Category.COMPUTER, 1, 12000.0));
         expectThrows(IllegalArgumentException.class,
-                () -> warehouse.addItem(new StockItem("PC-01", "Компьютер B", Category.COMPUTER, 10)));
+                () -> warehouse.addItem(new StockItem("PC-01", "Компьютер B", Category.COMPUTER, 10, 11000.0)));
         check(warehouse.size() == 1, "Количество карточек не должно измениться");
         check(warehouse.findByCode("PC-01").orElseThrow().getQuantity() == 1,
                 "Исходная карточка должна остаться без изменений");
@@ -102,8 +102,7 @@ public class SelfCheck {
 
     private static void checksOverflow() {
         Warehouse warehouse = new Warehouse();
-        warehouse.addItem(new StockItem("MAX-01", "Позиция с большим остатком", Category.COMPUTER,
-                Integer.MAX_VALUE));
+        warehouse.addItem(new StockItem("MAX-01", "Позиция с большим остатком", Category.COMPUTER,Integer.MAX_VALUE, 5000.0));
         expectThrows(IllegalArgumentException.class, () -> warehouse.receive("MAX-01", 1));
         check(warehouse.findByCode("MAX-01").orElseThrow().getQuantity() == Integer.MAX_VALUE,
                 "Остаток не должен переполниться");
@@ -114,7 +113,7 @@ public class SelfCheck {
 
     private static void checksDefensiveCopies() {
         Warehouse warehouse = new Warehouse();
-        warehouse.addItem(new StockItem("PC-01", "Компьютер", Category.COMPUTER, 5));
+        warehouse.addItem(new StockItem("PC-01", "Компьютер", Category.COMPUTER, 5, 3000.0));
         List<StockItem> found = warehouse.findByCategory(Category.COMPUTER);
         found.get(0).increase(10);
         found.clear();
@@ -125,9 +124,9 @@ public class SelfCheck {
 
     private static void checksCollectionSnapshots() {
         Warehouse warehouse = new Warehouse();
-        warehouse.addItem(new StockItem("PC-01", "Компьютер", Category.COMPUTER, 2));
-        Map<Category, Integer> totals = warehouse.totalsByCategory();
-        totals.put(Category.COMPUTER, 999);
+        warehouse.addItem(new StockItem("PC-01", "Компьютер", Category.COMPUTER, 2, 2000.0));
+        Map<Category, Double> totals = warehouse.totalsByCategory();
+        totals.put(Category.COMPUTER, 999.0);
         List<StockMovement> movements = warehouse.movements();
         movements.clear();
         Set<Category> categories = warehouse.categories();
@@ -140,8 +139,8 @@ public class SelfCheck {
     }
 
     private static void checksEquality() {
-        StockItem first = new StockItem("PC-01", "Первый компьютер", Category.COMPUTER, 2);
-        StockItem second = new StockItem("PC-01", "Другое название", Category.DISPLAY, 50);
+        StockItem first = new StockItem("PC-01", "Первый компьютер", Category.COMPUTER, 2, 1000.0);
+        StockItem second = new StockItem("PC-01", "Другое название", Category.DISPLAY, 50, 500.0);
         check(first.equals(second), "Карточки с одинаковым кодом равны");
         check(first.hashCode() == second.hashCode(), "Равные карточки имеют одинаковый hashCode");
         Set<StockItem> unique = new HashSet<>(List.of(first, second));
@@ -151,7 +150,7 @@ public class SelfCheck {
     private static Warehouse loadSampleCsv(Path path) {
         try {
             List<String> lines = Files.readAllLines(path);
-            if (lines.isEmpty() || !lines.get(0).trim().equals("code;name;category;quantity")) {
+            if (lines.isEmpty() || !lines.get(0).trim().equals("code;name;category;quantity;price")) {
                 throw new IllegalArgumentException("Неверный заголовок CSV: " + path);
             }
             Warehouse warehouse = new Warehouse();
@@ -173,7 +172,13 @@ public class SelfCheck {
                 } catch (NumberFormatException exception) {
                     throw new IllegalArgumentException("Неверное количество в строке " + lineNumber, exception);
                 }
-                warehouse.addItem(new StockItem(code, name, category, quantity));
+                double price;
+                try {
+                    price = Double.parseDouble(fields[4].trim());
+                } catch (NumberFormatException exception) {
+                    throw new IllegalArgumentException("Неверное количество в строке " + lineNumber, exception);
+                }
+                warehouse.addItem(new StockItem(code, name, category, quantity, price));
             }
             return warehouse;
         } catch (IOException exception) {

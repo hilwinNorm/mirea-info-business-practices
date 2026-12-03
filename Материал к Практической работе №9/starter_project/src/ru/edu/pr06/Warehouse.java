@@ -1,4 +1,4 @@
-package ru.edu.pr09;
+package ru.edu.pr06;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -75,7 +75,7 @@ public class Warehouse {
     public Map<Category, Double> totalsByCategory() {
         Map<Category, Double> result = new EnumMap<>(Category.class);
         for (StockItem item : items.values()) {
-            Category.category = item.getCategory();
+            Category category = item.getCategory();
             double value = item.getPrice() * item.getQuantity();
             result.put(category, result.getOrDefault(category, 0.0) + value);
         }

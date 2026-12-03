@@ -1,4 +1,4 @@
-package ru.edu.pr09;
+package ru.edu.pr06;
 
 import java.util.Objects;
 
@@ -9,7 +9,7 @@ public class StockItem {
     private int quantity;
     private final double price;
 
-    public StockItem(String code, String name, Category category, int quantity) {
+    public StockItem(String code, String name, Category category, int quantity, double price) {
         this.code = normalizeCode(code);
         this.name = normalizeName(name);
         this.category = Objects.requireNonNull(category, "Категория не должна быть null");
@@ -17,6 +17,7 @@ public class StockItem {
             throw new IllegalArgumentException("Начальный остаток не может быть отрицательным");
         }
         this.quantity = quantity;
+        this.price = price;
     }
 
     public void increase(int amount) {

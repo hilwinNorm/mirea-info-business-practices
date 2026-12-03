@@ -56,9 +56,43 @@ public class SelfCheck {
         }
         check("18 service throws on overweight", thrown);
 
+        runDataDriven("data/sample.csv");
+
         System.out.println("TOTAL: passed=" + passed + ", failed=" + failed);
         if (failed > 0) {
             System.exit(1);
+        }
+    }
+
+    private static void runDataDriven(String fileName) {
+        java.nio.file.Path path = java.nio.file.Path.of(fileName);
+        if (!java.nio.file.Files.exists(path)) return;
+        try (var br = java.nio.file.Files.newBufferedReader(path)) {
+            String line; boolean header = true;
+            DeliveryService svc = new DeliveryService(new DeliveryPolicyFactory());
+            while ((line = br.readLine()) != null) {
+                if (header) { header = false; continue; }
+                if (line.isBlank()) continue;
+                String[] f = line.split(";", -1);
+                if (f.length != 5) { check("CSV format", false); continue; }
+                DeliveryType t = DeliveryType.valueOf(f[0].trim());
+                double d = Double.parseDouble(f[1].trim());
+                double w = Double.parseDouble(f[2].trim());
+                double o = Double.parseDouble(f[3].trim());
+                String exp = f[4].trim();
+                DeliveryRequest req = new DeliveryRequest(t, d, w, o);
+                if (exp.startsWith("OK:cost=")) {
+                    double want = Double.parseDouble(exp.substring(8));
+                    check("CSV " + line, eq(svc.calculate(req), want));
+                } else if (exp.startsWith("SKIP:")) {
+                    boolean thrown = false;
+                    try { svc.calculate(req); }
+                    catch (IllegalArgumentException e) { thrown = true; }
+                    check("CSV " + line, thrown);
+                }
+            }
+        } catch (Exception e) {
+            check("CSV read", false);
         }
     }
 

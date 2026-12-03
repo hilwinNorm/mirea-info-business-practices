@@ -1,4 +1,4 @@
-code;name;category;quantity
-NB-01;Notebook;COMPUTER;12
-MN-01;Monitor;DISPLAY;7
-KB-01;Keyboard;PERIPHERAL;20
+code;name;category;quantity;price
+NB-01;Notebook;COMPUTER;12;15000.0
+MN-01;Monitor;DISPLAY;7;6500.0
+KB-01;Keyboard;PERIPHERAL;20;2300.0
