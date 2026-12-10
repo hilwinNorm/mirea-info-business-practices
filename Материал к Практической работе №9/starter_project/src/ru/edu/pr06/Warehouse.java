@@ -72,15 +72,12 @@ public class Warehouse {
         return result;
     }
 
-    public Map<Category, Double> totalsByCategory() {
-        Map<Category, Double> result = new EnumMap<>(Category.class);
-        for (StockItem item : items.values()) {
-            Category category = item.getCategory();
-            double value = item.getPrice() * item.getQuantity();
-            result.put(category, result.getOrDefault(category, 0.0) + value);
-        }
-
-        return result;
+    /**
+     * Возвращает снимок количества единиц оборудования по каждой категории.
+     * Изменение возвращённой карты не влияет на внутреннюю сводку склада.
+     */
+    public Map<Category, Integer> totalsByCategory() {
+        return new EnumMap<>(totals);
     }
 
     public static double addTotalValue(Warehouse wh) {

@@ -58,6 +58,20 @@ public class SelfCheck {
 
         runDataDriven("data/sample.csv");
 
+        boolean negativeDistanceRejected = false;
+        DeliveryRequest record = new DeliveryRequest(DeliveryType.STANDARD, 12, 4.5, 12);
+        System.out.println("Created standart record: " + record);
+
+        try {
+            DeliveryRequest invalidRequest = new DeliveryRequest(DeliveryType.STANDARD, -5, 4.5, 12000);
+            System.out.println("Created invalid request: " + invalidRequest);
+        } catch(IllegalArgumentException e) {
+            negativeDistanceRejected = true;
+            System.out.println("Expected exception for distanceKm < 0: " + e);
+        }
+
+        check("19 record throws on negative speed", negativeDistanceRejected);
+
         System.out.println("TOTAL: passed=" + passed + ", failed=" + failed);
         if (failed > 0) {
             System.exit(1);

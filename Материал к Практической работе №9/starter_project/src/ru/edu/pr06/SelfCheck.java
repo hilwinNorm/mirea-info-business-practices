@@ -24,6 +24,7 @@ public class SelfCheck {
         run("поиск возвращает независимые список и карточки", SelfCheck::checksDefensiveCopies);
         run("сводка, история и множества являются снимками", SelfCheck::checksCollectionSnapshots);
         run("equals и hashCode используют инвентарный код", SelfCheck::checksEquality);
+        run("отрицательная и некорректная цена отклоняются", SelfCheck::checksInvalidPrice);
 
         System.out.println();
         System.out.println("ИТОГ: " + passed + " PASS, " + failed + " FAIL");
@@ -34,12 +35,14 @@ public class SelfCheck {
 
     private static void checksSampleCsv() {
         Warehouse warehouse = loadSampleCsv(Path.of("data", "sample.csv"));
-        check(warehouse.size() == 4, "Должно быть загружено 4 позиции");
-        Map<Category, Double> totals = warehouse.totalsByCategory();
+        check(warehouse.size() == 3, "В sample.csv должно быть загружено 3 позиции");
+        Map<Category, Integer> totals = warehouse.totalsByCategory();
         check(totals.get(Category.COMPUTER) == 12, "Ожидается 12 единиц COMPUTER");
         check(totals.get(Category.DISPLAY) == 7, "Ожидается 7 единиц DISPLAY");
         check(totals.get(Category.PERIPHERAL) == 20, "Ожидается 20 единиц PERIPHERAL");
         check(totals.get(Category.NETWORK) == 0, "Для пустой категории итог равен 0");
+        check(Warehouse.addTotalValue(warehouse) == 271500.0,
+                "Стоимость оборудования должна учитывать пятый столбец price");
     }
 
     private static void checksReceive() {
@@ -125,8 +128,8 @@ public class SelfCheck {
     private static void checksCollectionSnapshots() {
         Warehouse warehouse = new Warehouse();
         warehouse.addItem(new StockItem("PC-01", "Компьютер", Category.COMPUTER, 2, 2000.0));
-        Map<Category, Double> totals = warehouse.totalsByCategory();
-        totals.put(Category.COMPUTER, 999.0);
+        Map<Category, Integer> totals = warehouse.totalsByCategory();
+        totals.put(Category.COMPUTER, 999);
         List<StockMovement> movements = warehouse.movements();
         movements.clear();
         Set<Category> categories = warehouse.categories();
@@ -147,6 +150,15 @@ public class SelfCheck {
         check(unique.size() == 1, "Set оставляет одну карточку с одинаковым кодом");
     }
 
+    private static void checksInvalidPrice() {
+        expectThrows(IllegalArgumentException.class,
+                () -> new StockItem("PC-01", "Компьютер", Category.COMPUTER, 1, -0.01));
+        expectThrows(IllegalArgumentException.class,
+                () -> new StockItem("PC-02", "Компьютер", Category.COMPUTER, 1, Double.NaN));
+        expectThrows(IllegalArgumentException.class,
+                () -> new StockItem("PC-03", "Компьютер", Category.COMPUTER, 1, Double.POSITIVE_INFINITY));
+    }
+
     private static Warehouse loadSampleCsv(Path path) {
         try {
             List<String> lines = Files.readAllLines(path);
@@ -160,12 +172,21 @@ public class SelfCheck {
                     continue;
                 }
                 String[] fields = line.split(";", -1);
-                if (fields.length != 4) {
-                    throw new IllegalArgumentException("Неверный формат CSV, строка " + lineNumber);
+                if (fields.length != 5) {
+                    throw new IllegalArgumentException(
+                            "Ожидается 5 столбцов (code;name;category;quantity;price), строка " + lineNumber
+                    );
                 }
                 String code = fields[0].trim();
                 String name = fields[1].trim();
-                Category category = Category.valueOf(fields[2].trim());
+                Category category;
+                try {
+                    category = Category.valueOf(fields[2].trim());
+                } catch (IllegalArgumentException exception) {
+                    throw new IllegalArgumentException(
+                            "Неизвестная категория в строке " + lineNumber + ": " + fields[2], exception
+                    );
+                }
                 int quantity;
                 try {
                     quantity = Integer.parseInt(fields[3].trim());
@@ -176,7 +197,7 @@ public class SelfCheck {
                 try {
                     price = Double.parseDouble(fields[4].trim());
                 } catch (NumberFormatException exception) {
-                    throw new IllegalArgumentException("Неверное количество в строке " + lineNumber, exception);
+                    throw new IllegalArgumentException("Неверная цена в строке " + lineNumber, exception);
                 }
                 warehouse.addItem(new StockItem(code, name, category, quantity, price));
             }

@@ -1,0 +1,14 @@
+digraph Classes {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.36, ranksep=0.42, fontname="Arial"];
+  node [shape=record, style="filled", fontname="Arial", fontsize=9, color="#2F5597", fillcolor="#F7FBFF", margin="0.10,0.08"];
+  edge [fontname="Arial", fontsize=9, color="#555555"];
+  warehouse [label="{Warehouse|- items: Map\<String, StockItem\>\l- movements: List\<StockMovement\>\l- totals: Map\<Category, Integer\>\l|+ Warehouse()\l+ addItem(item): void\l+ receive(code, quantity): void\l+ issue(code, quantity): void\l+ findByCode(code): Optional\<StockItem\>\l+ findByCategory(category): List\<StockItem\>\l+ totalsByCategory(): Map\<Category, Integer\>\l+ addTotalValue(warehouse): double \{static\}\l+ categories(): Set\<Category\>\l+ itemCodes(): Set\<String\>\l+ movements(): List\<StockMovement\>\l+ size(): int\l}", fillcolor="#EAF2F8"];
+  item [label="{StockItem|- code: String \{final\}\l- name: String \{final\}\l- category: Category \{final\}\l- quantity: int\l- price: double \{final\}\l|+ StockItem(code, name, category, quantity, price)\l+ increase(amount): void\l+ decrease(amount): void\l+ copy(): StockItem\l+ getCode(): String\l+ getName(): String\l+ getCategory(): Category\l+ getQuantity(): int\l+ getPrice(): double\l+ equals(other): boolean\l+ hashCode(): int\l+ toString(): String\l}", fillcolor="#E2F0D9", color="#548235"];
+  movement [label="{StockMovement (record)|- itemCode: String\l- type: MovementType\l- quantity: int\l|+ StockMovement(itemCode, type, quantity)\l}", fillcolor="#FCE4D6", color="#C65911"];
+  category [label="{Category (enum)|COMPUTER\lDISPLAY\lPERIPHERAL\lNETWORK\l}", fillcolor="#FFF2CC", color="#BF9000"];
+  movementType [label="{MovementType (enum)|RECEIVE\lISSUE\l}", fillcolor="#FFF2CC", color="#BF9000"];
+  warehouse -> item [dir=both, arrowtail=diamond, arrowhead=none, label="0..*"];
+  warehouse -> movement [dir=both, arrowtail=diamond, arrowhead=none, label="0..*"];
+  item -> category [arrowhead=vee, label="1"];
+  movement -> movementType [arrowhead=vee, label="1"];
+}

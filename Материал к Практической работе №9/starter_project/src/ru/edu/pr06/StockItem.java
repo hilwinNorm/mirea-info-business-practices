@@ -17,6 +17,9 @@ public class StockItem {
             throw new IllegalArgumentException("Начальный остаток не может быть отрицательным");
         }
         this.quantity = quantity;
+        if (!Double.isFinite(price) || price < 0) {
+            throw new IllegalArgumentException("Цена должна быть конечным неотрицательным числом");
+        }
         this.price = price;
     }
 
