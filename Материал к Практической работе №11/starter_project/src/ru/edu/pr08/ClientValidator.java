@@ -6,7 +6,6 @@ import java.util.List;
 public class ClientValidator {
 
     // Вариант 8: дополнительная проверка строки, параметр 45.
-    // Длина имени не должна превышать 45 символов.
     public static final int MAX_NAME_LENGTH = 45;
 
     public List<String> validate(ClientDraft d) {
@@ -23,9 +22,7 @@ public class ClientValidator {
         }
 
         String name = d.name();
-        if (name == null || name.isBlank()) {
-            errors.add("имя обязательно");
-        } else if (name.length() > MAX_NAME_LENGTH) {
+        if (name != null && name.length() > MAX_NAME_LENGTH) {
             errors.add("длина имени не должна превышать "
                     + MAX_NAME_LENGTH + " символов");
         }

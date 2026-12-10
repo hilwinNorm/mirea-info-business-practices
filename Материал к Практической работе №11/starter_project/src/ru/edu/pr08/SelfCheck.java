@@ -14,9 +14,9 @@ public class SelfCheck {
                 "123456789;Пётр;petr@example.com",
                 "123456789012;Анна;anna@example.com",
                 "1234567890;Дубль;dup@example.com",
-                "1234567890;" + "x".repeat(46) + ";long@example.com",
+                "5555555555;" + "x".repeat(46) + ";long@example.com",
                 "1234567890;Без почты;bad@@example.com",
-                "1234567890;Мария;maria@example.com"
+                "9999999999;Мария;maria@example.com"
         ));
 
         ClientRepository repository = new ClientRepository();
